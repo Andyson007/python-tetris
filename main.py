@@ -8,12 +8,20 @@ game = Game()
 clock = pygame.time.Clock()
 running = True
 
+bindings = {
+        'a': "move_left",
+        'u': "move_right",
+        'o': "rotate_ccw",
+        'e': "rotate_cw",
+        ' ': "hold",
+    }
 while running:
     for event in pygame.event.get():
-        match event.type:
-            case pygame.QUIT:
-                running = False
-
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == 771:
+            if event.dict['text'] in bindings:
+                game.handle_input(bindings[event.dict['text']])
     screen.fill("black")
 
     game.render(screen)

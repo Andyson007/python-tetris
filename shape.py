@@ -1,8 +1,8 @@
 import pygame
 from math import floor
 class Shape:
-    def __init__(self, idx: int, rotation: int):
-        self._id = idx
+    def __init__(self, id: int, rotation: int):
+        self._id = id
         self._rotation = rotation % 4
 
     def rotated_ccw(self):
@@ -111,10 +111,8 @@ class Shape:
             case 5:
                 return rotate(self._rotation, 
                               [
-                                  [False, False, False, False],
-                                  [False, True, True, False],
-                                  [False, True, True, False],
-                                  [False, False, False, False],
+                                  [True, True],
+                                  [True, True],
                               ]
                           )
             case 6:
@@ -126,14 +124,12 @@ class Shape:
                               ]
                           )
 def rotate(amount, grid):
-    print(amount, grid)
-    print(grid[0])
     if amount == 0:
         return grid
     ret = []
     for i in range(len(grid[0])):
         next = []
         for j in range(len(grid)):
-            next.append(grid[j][i])
+            next.append(grid[len(grid[0]) - j - 1][i])
         ret.append(next)
-    return ret
+    return rotate(amount - 1, ret)

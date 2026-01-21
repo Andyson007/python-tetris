@@ -1,3 +1,5 @@
+import pygame
+from math import floor
 class Shape:
     def __init__(self, idx: int, rotation: int):
         self._id = idx
@@ -42,6 +44,22 @@ class Shape:
             for j in range(size):
                 if grid[i][j]:
                     return i
+
+    def get_width(self):
+        return len(self.get_grid()[0])
+
+    def get_height(self):
+        return len(self.get_grid()[0])
+
+    def render(self, surface):
+        cell_width = floor(surface.get_width() / self.get_width())
+        cell_height = floor(surface.get_height() / self.get_height())
+        grid = self.get_grid()
+        for i, row in enumerate(grid):
+            for j, square in enumerate(row):
+                if square:
+                    pygame.draw.rect(surface, (255, 0, 0), (i * cell_width, j * cell_height, cell_width, cell_height))
+        pass
 
 
 
@@ -107,3 +125,15 @@ class Shape:
                                   [False, False, False],
                               ]
                           )
+def rotate(amount, grid):
+    print(amount, grid)
+    print(grid[0])
+    if amount == 0:
+        return grid
+    ret = []
+    for i in range(len(grid[0])):
+        next = []
+        for j in range(len(grid)):
+            next.append(grid[j][i])
+        ret.append(next)
+    return ret

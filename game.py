@@ -31,3 +31,6 @@ class Game:
                 else:
                     color = (255, 255, 255)
                 pygame.draw.rect(surface, color, (j * cell_width, i * cell_height, cell_width, cell_height))
+        req_width = self._curr.get_width()
+        req_height = self._curr.get_height()
+        self._curr.render(surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * req_width, cell_height * req_height))

@@ -6,9 +6,11 @@ WIDTH = 10
 HEIGHT = 40
 
 class Game:
-    def __init__(self):
+    def __init__(self, colors: list):
+        self._colors = colors
         # placeholder
         self._tiles = [Shape(x, random.randint(0, 4)) for x in range(7)]
+        random.shuffle(self._tiles)
         self._curr = self._tiles.pop()
         self._curr_pos = (0, 0)
         self._grid = [[None for x in range(WIDTH)] for y in range(HEIGHT)]
@@ -29,8 +31,8 @@ class Game:
                 if self._grid[i][j] is None:
                     color = (0, 0, 0)
                 else:
-                    color = (255, 255, 255)
+                    color = self._colors[self._grid[i][j]]
                 pygame.draw.rect(surface, color, (j * cell_width, i * cell_height, cell_width, cell_height))
         req_width = self._curr.get_width()
         req_height = self._curr.get_height()
-        self._curr.render(surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * req_width, cell_height * req_height))
+        self._curr.render(self._colors, surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * req_width, cell_height * req_height))

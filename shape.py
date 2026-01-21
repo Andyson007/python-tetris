@@ -51,14 +51,14 @@ class Shape:
     def get_height(self):
         return len(self.get_grid()[0])
 
-    def render(self, surface):
+    def render(self, colors, surface):
         cell_width = floor(surface.get_width() / self.get_width())
         cell_height = floor(surface.get_height() / self.get_height())
         grid = self.get_grid()
         for i, row in enumerate(grid):
             for j, square in enumerate(row):
                 if square:
-                    pygame.draw.rect(surface, (255, 0, 0), (i * cell_width, j * cell_height, cell_width, cell_height))
+                    pygame.draw.rect(surface, colors[self._id], (i * cell_width, j * cell_height, cell_width, cell_height))
         pass
 
 

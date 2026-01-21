@@ -4,7 +4,7 @@ from game import Game
 pygame.init()
 
 screen = pygame.display.set_mode((720, 720), flags=pygame.RESIZABLE)
-game = Game()
+game = Game([(255, 255, 255)] * 7)
 clock = pygame.time.Clock()
 running = True
 

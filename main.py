@@ -28,6 +28,8 @@ while running:
 
     pygame.display.flip()
 
-    clock.tick(60)
+    game.tick()
+
+    clock.tick(25)
 
 pygame.quit()

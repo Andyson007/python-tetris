@@ -7,13 +7,17 @@ HEIGHT = 40
 
 class Game:
     def __init__(self, colors: list):
+
         self._colors = colors
-        # placeholder
-        self._tiles = [Shape(x, random.randint(0, 4)) for x in range(7)]
-        random.shuffle(self._tiles)
-        self._curr = self._tiles.pop()
-        self._curr_pos = (0, 0)
+        self._tiles = []
+        self.create_new_tile()
         self._grid = [[None for x in range(WIDTH)] for y in range(HEIGHT)]
+
+    def create_new_tile(self):
+        if self._tiles == []:
+            self._tiles = [Shape(x, random.randint(0, 4)) for x in range(7)]
+        self._curr = self._tiles.pop()
+        self._curr_pos = [0, 0]
 
     def handle_input(self, input):
         match input:
@@ -23,6 +27,7 @@ class Game:
             case "rotate_cw": pass
             case x: print("Unhandled input:", x)
         print(input)
+
     def render(self, surface):
         cell_width = floor(surface.get_width() / WIDTH)
         cell_height = floor(surface.get_height() / HEIGHT)
@@ -34,5 +39,14 @@ class Game:
                     color = self._colors[self._grid[i][j]]
                 pygame.draw.rect(surface, color, (j * cell_width, i * cell_height, cell_width, cell_height))
         req_width = self._curr.get_width()
+        actual_width = min(self._curr_pos[0] + req_width, WIDTH) - self._curr_pos[0]
         req_height = self._curr.get_height()
-        self._curr.render(self._colors, surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * req_width, cell_height * req_height))
+        actual_height = min(self._curr_pos[1] + req_height, HEIGHT) - self._curr_pos[1]
+        self._curr.render(self._colors, actual_width, actual_height, surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * actual_width, cell_height * actual_height))
+
+    def tick(self):
+        print(self._curr.get_bottom_offset())
+        if self._curr_pos[1] + self._curr.get_height() - self._curr.get_bottom_offset() == HEIGHT:
+            self.create_new_tile()
+            return
+        self._curr_pos[1] += 1

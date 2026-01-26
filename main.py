@@ -32,6 +32,6 @@ while running:
         running = False;
         print("You lost :(")
 
-    clock.tick(25)
+    clock.tick(10)
 
 pygame.quit()

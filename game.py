@@ -89,12 +89,17 @@ class Game:
     def is_valid_state(self):
         grid = self._curr.get_grid()
         for j, row in enumerate(grid):
-            if j + self._curr_pos[1] >= len(self._grid): continue
             for i, square in enumerate(row):
-                if i + self._curr_pos[0] >= len(self._grid[0]): continue
+                if j + self._curr_pos[1] >= len(self._grid) or i + self._curr_pos[0] >= len(self._grid[0]):
+                    if square: return False
+                    else: continue
+                if j + self._curr_pos[1] < 0 or i + self._curr_pos[0] < 0:
+                    if square: return False
+                    else: continue
                 if square and self._grid[j + self._curr_pos[1]][i + self._curr_pos[0]] is not None:
                     return False;
         return True
+
     def place_tile(self, tile, pos):
         grid = tile.get_grid()
         for j, row in enumerate(grid):
@@ -119,11 +124,11 @@ class Game:
         if not self.is_valid_state():
             self._curr_pos[0] -= 1
     def rotate_ccw(self): 
-        self._curr.rotate_cw()
-        if not self.is_valid_state():
-            self._curr.rotate_ccw()
-
-    def rotate_cw(self):
         self._curr.rotate_ccw()
         if not self.is_valid_state():
             self._curr.rotate_cw()
+
+    def rotate_cw(self):
+        self._curr.rotate_cw()
+        if not self.is_valid_state():
+            self._curr.rotate_ccw()

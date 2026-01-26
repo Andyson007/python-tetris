@@ -66,10 +66,12 @@ class Game:
         """Returns False if this is a loosing state"""
         if self._curr_pos[1] + self._curr.get_height() - self._curr.get_bottom_offset() == HEIGHT:
             self.place_tile(self._curr, self._curr_pos)
+            self.clear_lines()
             return self.create_new_tile()
 
         if not self.can_move_down():
             self.place_tile(self._curr, self._curr_pos)
+            self.clear_lines()
             return self.create_new_tile()
         
         self._curr_pos[1] += 1
@@ -123,6 +125,7 @@ class Game:
         self._curr_pos[0] += 1
         if not self.is_valid_state():
             self._curr_pos[0] -= 1
+
     def rotate_ccw(self): 
         self._curr.rotate_ccw()
         if not self.is_valid_state():
@@ -132,3 +135,10 @@ class Game:
         self._curr.rotate_cw()
         if not self.is_valid_state():
             self._curr.rotate_ccw()
+
+    def clear_lines(self):
+        print(self._grid[-2])
+        while self._grid.count([True] * WIDTH):
+            self._grid.remove([True] * WIDTH)
+            self._grid.insert(0, [None] * WIDTH)
+        print(self._grid)

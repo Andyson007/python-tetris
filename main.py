@@ -28,7 +28,9 @@ while running:
 
     pygame.display.flip()
 
-    game.tick()
+    if not game.tick():
+        running = False;
+        print("You lost :(")
 
     clock.tick(25)
 

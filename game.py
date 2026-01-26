@@ -10,14 +10,24 @@ class Game:
 
         self._colors = colors
         self._tiles = []
-        self.create_new_tile()
         self._grid = [[None for x in range(WIDTH)] for y in range(HEIGHT)]
+        self.create_new_tile()
 
-    def create_new_tile(self):
+    def create_new_tile(self) -> bool:
+        """Returns False if this is a losing state"""
         if self._tiles == []:
             self._tiles = [Shape(x, random.randint(0, 4)) for x in range(7)]
         self._curr = self._tiles.pop()
         self._curr_pos = [0, 0]
+
+        grid = self._curr.get_grid()
+        for j, row in enumerate(grid):
+            if j + self._curr_pos[1] >= len(self._grid): continue
+            for i, square in enumerate(row):
+                if i + self._curr_pos[0] >= len(self._grid[0]): continue
+                if square and self._grid[j + self._curr_pos[1]][i + self._curr_pos[0]] is not None:
+                    return False;
+        return True
 
     def handle_input(self, input):
         match input:
@@ -44,19 +54,18 @@ class Game:
         actual_height = min(self._curr_pos[1] + req_height, HEIGHT) - self._curr_pos[1]
         self._curr.render(self._colors, actual_width, actual_height, surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * actual_width, cell_height * actual_height))
 
-    def tick(self):
-        print(self._curr.get_bottom_offset())
+    def tick(self) -> bool:
+        """Returns False if this is a loosing state"""
         if self._curr_pos[1] + self._curr.get_height() - self._curr.get_bottom_offset() == HEIGHT:
             self.place_tile(self._curr, self._curr_pos)
-            self.create_new_tile()
-            return
+            return self.create_new_tile()
 
         if not self.can_move_down():
             self.place_tile(self._curr, self._curr_pos)
-            self.create_new_tile()
-            return
+            return self.create_new_tile()
         
         self._curr_pos[1] += 1
+        return True
 
     def can_move_down(self) -> bool:
         pos = [self._curr_pos[0], self._curr_pos[1] + 1]

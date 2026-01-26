@@ -24,9 +24,7 @@ class Shape:
     def get_bottom_offset(self) -> int:
         grid = self.get_grid()
         size = len(grid[0])
-        print(grid)
         for i in range(size):
-            print(grid[size - i - 1])
             for j in range(size):
                 if grid[size - i - 1][j]:
                     return i

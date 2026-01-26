@@ -47,6 +47,18 @@ class Game:
     def tick(self):
         print(self._curr.get_bottom_offset())
         if self._curr_pos[1] + self._curr.get_height() - self._curr.get_bottom_offset() == HEIGHT:
+            self.place_tile(self._curr, self._curr_pos)
             self.create_new_tile()
             return
+        
         self._curr_pos[1] += 1
+
+    def place_tile(self, tile, pos):
+        grid = tile.get_grid()
+        for j, row in enumerate(grid):
+            if j + pos[1] >= len(self._grid): continue
+            for i, square in enumerate(row):
+                if i + pos[0] >= len(self._grid[0]): continue
+                if square:
+                    assert self._grid[j + pos[1]][i + pos[0]] is None
+                    self._grid[j + pos[1]][i + pos[0]] = square

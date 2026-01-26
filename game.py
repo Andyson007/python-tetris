@@ -31,10 +31,10 @@ class Game:
 
     def handle_input(self, input):
         match input:
-            case "move_left": pass
-            case "move_right": pass
-            case "rotate_ccw": pass
-            case "rotate_cw": pass
+            case "move_left": self.move_left()
+            case "move_right": self.move_right()
+            case "rotate_ccw": self.rotate_ccw()
+            case "rotate_cw": self.rotate_cw()
             case x: print("Unhandled input:", x)
         print(input)
 
@@ -52,7 +52,15 @@ class Game:
         actual_width = min(self._curr_pos[0] + req_width, WIDTH) - self._curr_pos[0]
         req_height = self._curr.get_height()
         actual_height = min(self._curr_pos[1] + req_height, HEIGHT) - self._curr_pos[1]
-        self._curr.render(self._colors, actual_width, actual_height, surface.subsurface(self._curr_pos[0] * cell_width, self._curr_pos[1] * cell_height, cell_width * actual_width, cell_height * actual_height))
+        left_offset = self._curr.get_leftmost_offset()
+        self._curr.render(self._colors, 
+                          actual_width - left_offset,
+                          actual_height,
+                          left_offset,
+                          surface.subsurface((self._curr_pos[0] + left_offset) * cell_width,
+                                             self._curr_pos[1] * cell_height,
+                                             cell_width * (actual_width - left_offset),
+                                             cell_height * actual_height))
 
     def tick(self) -> bool:
         """Returns False if this is a loosing state"""
@@ -78,6 +86,15 @@ class Game:
                     return False;
         return True
 
+    def is_valid_state(self):
+        grid = self._curr.get_grid()
+        for j, row in enumerate(grid):
+            if j + self._curr_pos[1] >= len(self._grid): continue
+            for i, square in enumerate(row):
+                if i + self._curr_pos[0] >= len(self._grid[0]): continue
+                if square and self._grid[j + self._curr_pos[1]][i + self._curr_pos[0]] is not None:
+                    return False;
+        return True
     def place_tile(self, tile, pos):
         grid = tile.get_grid()
         for j, row in enumerate(grid):
@@ -87,3 +104,26 @@ class Game:
                 if square:
                     assert self._grid[j + pos[1]][i + pos[0]] is None
                     self._grid[j + pos[1]][i + pos[0]] = square
+
+    def move_left(self): 
+        if self._curr_pos[0] + self._curr.get_leftmost_offset() == 0:
+            return
+        self._curr_pos[0] -= 1
+        if not self.is_valid_state():
+            self._curr_pos[0] += 1
+
+    def move_right(self): 
+        if self._curr_pos[0] - self._curr.get_rightmost_offset() + self._curr.get_width() == WIDTH:
+            return
+        self._curr_pos[0] += 1
+        if not self.is_valid_state():
+            self._curr_pos[0] -= 1
+    def rotate_ccw(self): 
+        self._curr.rotate_cw()
+        if not self.is_valid_state():
+            self._curr.rotate_ccw()
+
+    def rotate_cw(self):
+        self._curr.rotate_ccw()
+        if not self.is_valid_state():
+            self._curr.rotate_cw()

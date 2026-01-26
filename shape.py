@@ -5,6 +5,12 @@ class Shape:
         self._id = id
         self._rotation = rotation % 4
 
+    def rotate_cw(self):
+        self._rotation += 1
+
+    def rotate_ccw(self):
+        self._rotation += 3
+
     def rotated_ccw(self):
         clone = Shape(self._id, self._rotation)
         clone._rotation = (clone._rotation + 3) % 4
@@ -51,12 +57,12 @@ class Shape:
     def get_height(self):
         return len(self.get_grid()[0])
 
-    def render(self, colors, actual_width, actual_height, surface):
+    def render(self, colors, actual_width, actual_height, left_offset, surface):
         cell_width = floor(surface.get_width() / actual_width)
         cell_height = floor(surface.get_height() / actual_height)
         grid = self.get_grid()
         for i, row in enumerate(grid):
-            for j, square in enumerate(row):
+            for j, square in enumerate(row[left_offset:]):
                 if square:
                     pygame.draw.rect(surface, colors[self._id], (j * cell_width, i * cell_height, cell_width, cell_height))
         pass

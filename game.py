@@ -50,8 +50,24 @@ class Game:
             self.place_tile(self._curr, self._curr_pos)
             self.create_new_tile()
             return
+
+        if not self.can_move_down():
+            self.place_tile(self._curr, self._curr_pos)
+            self.create_new_tile()
+            return
         
         self._curr_pos[1] += 1
+
+    def can_move_down(self) -> bool:
+        pos = [self._curr_pos[0], self._curr_pos[1] + 1]
+        grid = self._curr.get_grid()
+        for j, row in enumerate(grid):
+            if j + pos[1] >= len(self._grid): continue
+            for i, square in enumerate(row):
+                if i + pos[0] >= len(self._grid[0]): continue
+                if square and self._grid[j + pos[1]][i + pos[0]] is not None:
+                    return False;
+        return True
 
     def place_tile(self, tile, pos):
         grid = tile.get_grid()

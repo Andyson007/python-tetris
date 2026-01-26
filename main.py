@@ -15,6 +15,9 @@ bindings = {
         'e': "rotate_cw",
         ' ': "hold",
     }
+
+counter = 0
+
 while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
@@ -28,10 +31,12 @@ while running:
 
     pygame.display.flip()
 
-    if not game.tick():
-        running = False;
-        print("You lost :(")
+    if counter % 30 == 0:
+        if not game.tick():
+            running = False;
+            print("You lost :(")
 
-    clock.tick(10)
+    clock.tick(60)
+    counter += 1
 
 pygame.quit()

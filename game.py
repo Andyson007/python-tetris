@@ -3,7 +3,7 @@ from shape import Shape
 import pygame
 import random
 WIDTH = 10
-HEIGHT = 40
+HEIGHT = 20
 
 class Game:
     def __init__(self, colors: list):
@@ -64,11 +64,6 @@ class Game:
 
     def tick(self) -> bool:
         """Returns False if this is a loosing state"""
-        if self._curr_pos[1] + self._curr.get_height() - self._curr.get_bottom_offset() == HEIGHT:
-            self.place_tile(self._curr, self._curr_pos)
-            self.clear_lines()
-            return self.create_new_tile()
-
         if not self.can_move_down():
             self.place_tile(self._curr, self._curr_pos)
             self.clear_lines()
@@ -78,27 +73,21 @@ class Game:
         return True
 
     def can_move_down(self) -> bool:
-        pos = [self._curr_pos[0], self._curr_pos[1] + 1]
-        grid = self._curr.get_grid()
-        for j, row in enumerate(grid):
-            if j + pos[1] >= len(self._grid): continue
-            for i, square in enumerate(row):
-                if i + pos[0] >= len(self._grid[0]): continue
-                if square and self._grid[j + pos[1]][i + pos[0]] is not None:
-                    return False;
-        return True
+        return self.is_valid_state([self._curr_pos[0], self._curr_pos[1] + 1])
 
-    def is_valid_state(self):
+    def is_valid_state(self, pos = None):
+        if pos == None:
+            pos = self._curr_pos
         grid = self._curr.get_grid()
         for j, row in enumerate(grid):
             for i, square in enumerate(row):
-                if j + self._curr_pos[1] >= len(self._grid) or i + self._curr_pos[0] >= len(self._grid[0]):
+                if j + pos[1] >= len(self._grid) or i + pos[0] >= len(self._grid[0]):
                     if square: return False
                     else: continue
-                if j + self._curr_pos[1] < 0 or i + self._curr_pos[0] < 0:
+                if j + pos[1] < 0 or i + pos[0] < 0:
                     if square: return False
                     else: continue
-                if square and self._grid[j + self._curr_pos[1]][i + self._curr_pos[0]] is not None:
+                if square and self._grid[j + pos[1]][i + pos[0]] is not None:
                     return False;
         return True
 
@@ -137,8 +126,6 @@ class Game:
             self._curr.rotate_ccw()
 
     def clear_lines(self):
-        print(self._grid[-2])
         while self._grid.count([True] * WIDTH):
             self._grid.remove([True] * WIDTH)
             self._grid.insert(0, [None] * WIDTH)
-        print(self._grid)

@@ -5,6 +5,9 @@ class Shape:
         self._id = id
         self._rotation = rotation % 4
 
+    def id(self):
+        return self._id
+
     def rotate_cw(self):
         self._rotation += 1
 

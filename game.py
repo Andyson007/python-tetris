@@ -40,7 +40,6 @@ class Game:
             case "rotate_cw": self.rotate_cw()
             case "hold": self.hold()
             case x: print("Unhandled input:", x)
-        print(input)
 
     def render(self, surface):
         cell_width = floor(surface.get_width() / WIDTH)
@@ -95,7 +94,9 @@ class Game:
                     return False;
         return True
 
-    def place_tile(self, tile, pos):
+    def place_tile(self, tile, pos = None):
+        if pos is None:
+            pos = self._curr_pos
         self._has_held = False
         grid = tile.get_grid()
         for j, row in enumerate(grid):
@@ -104,7 +105,7 @@ class Game:
                 if i + pos[0] >= len(self._grid[0]): continue
                 if square:
                     assert self._grid[j + pos[1]][i + pos[0]] is None
-                    self._grid[j + pos[1]][i + pos[0]] = square
+                    self._grid[j + pos[1]][i + pos[0]] = tile.id()
 
     def move_left(self): 
         if self._curr_pos[0] + self._curr.get_leftmost_offset() == 0:
@@ -150,9 +151,16 @@ class Game:
         while self.is_valid_state():
             self._curr_pos[1] += 1
         self._curr_pos[1] -= 1
+        self.place_tile(self._curr)
+        self.clear_lines()
+        return self.create_new_tile()
 
 
     def clear_lines(self):
-        while self._grid.count([True] * WIDTH):
-            self._grid.remove([True] * WIDTH)
-            self._grid.insert(0, [None] * WIDTH)
+        i = 0
+        while i < HEIGHT:
+            if all(map(lambda x: x is not None, self._grid[i])):
+                self._grid.pop(i)
+                self._grid.insert(0, [None] * WIDTH)
+                i-=1
+            i += 1

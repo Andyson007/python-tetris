@@ -7,9 +7,10 @@ HEIGHT = 20
 
 class Game:
     def __init__(self, colors: list):
-
         self._colors = colors
         self._tiles = []
+        self._hold = None
+        self._has_held = False
         self._grid = [[None for x in range(WIDTH)] for y in range(HEIGHT)]
         self.create_new_tile()
 
@@ -33,8 +34,11 @@ class Game:
         match input:
             case "move_left": self.move_left()
             case "move_right": self.move_right()
+            case "soft_drop": self.move_down()
+            case "hard_drop": self.hard_drop()
             case "rotate_ccw": self.rotate_ccw()
             case "rotate_cw": self.rotate_cw()
+            case "hold": self.hold()
             case x: print("Unhandled input:", x)
         print(input)
 
@@ -92,6 +96,7 @@ class Game:
         return True
 
     def place_tile(self, tile, pos):
+        self._has_held = False
         grid = tile.get_grid()
         for j, row in enumerate(grid):
             if j + pos[1] >= len(self._grid): continue
@@ -115,6 +120,11 @@ class Game:
         if not self.is_valid_state():
             self._curr_pos[0] -= 1
 
+    def move_down(self): 
+        self._curr_pos[1] += 1
+        if not self.is_valid_state():
+            self._curr_pos[1] -= 1
+
     def rotate_ccw(self): 
         self._curr.rotate_ccw()
         if not self.is_valid_state():
@@ -124,6 +134,23 @@ class Game:
         self._curr.rotate_cw()
         if not self.is_valid_state():
             self._curr.rotate_ccw()
+
+    def hold(self):
+        if self._has_held:
+            return
+        self._has_held = True
+        if self._hold is None:
+            self._hold = self._curr
+            self.create_new_tile()
+            return
+        self._hold, self._curr = self._curr, self._hold
+        self._curr_pos = [0, 0]
+
+    def hard_drop(self):
+        while self.is_valid_state():
+            self._curr_pos[1] += 1
+        self._curr_pos[1] -= 1
+
 
     def clear_lines(self):
         while self._grid.count([True] * WIDTH):

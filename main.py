@@ -13,7 +13,9 @@ bindings = {
         'u': "move_right",
         'o': "rotate_ccw",
         'e': "rotate_cw",
-        ' ': "hold",
+        't': "soft_drop",
+        ' ': "hard_drop",
+        'n': "hold",
     }
 
 counter = 0

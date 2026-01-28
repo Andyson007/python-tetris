@@ -16,8 +16,13 @@ class Game:
 
     def create_new_tile(self) -> bool:
         """Returns False if this is a losing state"""
-        if self._tiles == []:
+        if len(self._tiles) <= 1:
+            last = None
+            if len(self._tiles) != 0:
+                last = self._tiles.pop()
             self._tiles = [Shape(x, random.randint(0, 4)) for x in range(7)]
+            if last is not None:
+                self._tiles.append(last)
         self._curr = self._tiles.pop()
         self._curr_pos = [0, 0]
 
@@ -42,6 +47,16 @@ class Game:
             case x: print("Unhandled input:", x)
 
     def render(self, surface):
+        width = surface.get_width()
+        height = surface.get_height()
+        self.render_grid(surface.subsurface((0, 0, width * 0.7, height * 0.7)))
+        pygame.draw.rect(surface, (0xda, 0xda, 0xda), (0, 0, width * 0.7, height * 0.7), 5)
+        tile = self._tiles[-1]
+        tile.render(surface.subsurface((width*0.8, height * 0.2, width * 0.1, height * 0.06)), self._colors, tile.get_width(), tile.get_height(), 0)
+        if self._hold is not None:
+            self._hold.render(surface.subsurface((width*0.8, height * 0.3, width * 0.1, height * 0.06)), self._colors, self._hold.get_width(), self._hold.get_height(), 0)
+
+    def render_grid(self, surface):
         cell_width = floor(surface.get_width() / WIDTH)
         cell_height = floor(surface.get_height() / HEIGHT)
         for i in range(HEIGHT):
@@ -56,14 +71,16 @@ class Game:
         req_height = self._curr.get_height()
         actual_height = min(self._curr_pos[1] + req_height, HEIGHT) - self._curr_pos[1]
         left_offset = self._curr.get_leftmost_offset()
-        self._curr.render(self._colors, 
-                          actual_width - left_offset,
-                          actual_height,
-                          left_offset,
-                          surface.subsurface((self._curr_pos[0] + left_offset) * cell_width,
-                                             self._curr_pos[1] * cell_height,
-                                             cell_width * (actual_width - left_offset),
-                                             cell_height * actual_height))
+        self._curr.render(surface.subsurface((
+                    self._curr_pos[0] + left_offset) * cell_width,
+                    self._curr_pos[1] * cell_height,
+                    cell_width * (actual_width - left_offset),
+                    cell_height * actual_height),
+                self._colors, 
+                actual_width - left_offset,
+                actual_height,
+                left_offset,
+              )
 
     def tick(self) -> bool:
         """Returns False if this is a loosing state"""

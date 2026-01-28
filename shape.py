@@ -60,7 +60,7 @@ class Shape:
     def get_height(self):
         return len(self.get_grid()[0])
 
-    def render(self, colors, actual_width, actual_height, left_offset, surface):
+    def render(self, surface, colors, actual_width, actual_height, left_offset):
         cell_width = floor(surface.get_width() / actual_width)
         cell_height = floor(surface.get_height() / actual_height)
         grid = self.get_grid()
